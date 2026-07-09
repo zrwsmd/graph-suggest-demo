@@ -216,20 +216,46 @@ p {
   font-size: 13px;
 }
 
-.accepted-node,
-.accepted-wire,
-.accepted-box,
-.accepted-coil {
-  stroke: #26885f;
+.accepted-wire {
+  stroke: #101820;
   stroke-width: 3;
-  fill: rgba(38, 136, 95, 0.1);
+  fill: none;
+}
+
+.accepted-node,
+.accepted-coil {
+  stroke: #1f5fa8;
+  stroke-width: 4;
+  fill: none;
+}
+
+.accepted-box {
+  stroke: #1f2933;
+  stroke-width: 3;
+  fill: #c8c8c8;
 }
 
 .accepted-label {
-  fill: #176548;
+  fill: #101820;
   font-size: 15px;
   font-weight: 700;
   text-anchor: middle;
+}
+
+.function-box {
+  stroke: #1f2933;
+  stroke-width: 2;
+  fill: #c8c8c8;
+}
+
+.port-label {
+  fill: #101820;
+  font-size: 13px;
+}
+
+.coil-shape {
+  stroke: #1f5fa8;
+  stroke-width: 3;
 }
 
 .suggest-panel {

@@ -2,30 +2,114 @@ const suggestions = [
   {
     id: "local-1",
     mode: "seriesAfter",
-    title: "在触点后串联常开触点",
-    text: "在 a 常开触点(contact-a-001) 和结束线之间串联一个常开触点",
-    add: "常开触点",
+    confidence: 1,
+    placement: {
+      relationToFocus: "afterSelected",
+      anchorNodeId: "contact-a-001",
+      anchorNodeVar: "a",
+      insertAfterNodeId: "contact-a-001",
+      insertBeforeNodeId: "end-node-line",
+      parallelToNodeId: "",
+      branchFromNodeId: "",
+      branchToNodeId: "",
+      portName: "",
+      text: "在 a 常开触点(contact-a-001) 和结束线(end-node-line) 之间串联一个常开触点",
+    },
+    addElement: {
+      nodeType: "contact",
+      displayLabel: "常开触点",
+      variableSource: "userInput",
+      variableName: "",
+      dataType: "BOOL",
+      userInputRequired: true,
+      blockType: "",
+      instanceSource: "",
+      instanceName: "",
+    },
   },
   {
     id: "local-2",
     mode: "functionBlockAfter",
-    title: "在触点后插入功能块",
-    text: "在 a 常开触点(contact-a-001) 和结束线之间插入一个 TON 功能块",
-    add: "TON 功能块",
+    confidence: 1,
+    placement: {
+      relationToFocus: "afterSelected",
+      anchorNodeId: "contact-a-001",
+      anchorNodeVar: "a",
+      insertAfterNodeId: "contact-a-001",
+      insertBeforeNodeId: "end-node-line",
+      parallelToNodeId: "",
+      branchFromNodeId: "",
+      branchToNodeId: "",
+      portName: "",
+      text: "在 a 常开触点(contact-a-001) 和结束线(end-node-line) 之间插入一个 TON 功能块",
+    },
+    addElement: {
+      nodeType: "functionBlock",
+      displayLabel: "TON 功能块",
+      variableSource: "userInput",
+      variableName: "",
+      dataType: "TON",
+      userInputRequired: true,
+      blockType: "TON",
+      instanceSource: "userInput",
+      instanceName: "",
+    },
   },
   {
     id: "local-3",
     mode: "parallelBranch",
-    title: "与当前触点并联触点",
-    text: "与 a 常开触点(contact-a-001) 并联一个常开触点",
-    add: "常开触点",
+    confidence: 1,
+    placement: {
+      relationToFocus: "parallelWithSelected",
+      anchorNodeId: "contact-a-001",
+      anchorNodeVar: "a",
+      insertAfterNodeId: "",
+      insertBeforeNodeId: "",
+      parallelToNodeId: "contact-a-001",
+      branchFromNodeId: "start-node-line",
+      branchToNodeId: "end-node-line",
+      portName: "",
+      text: "与 a 常开触点(contact-a-001) 并联一个常开触点",
+    },
+    addElement: {
+      nodeType: "contact",
+      displayLabel: "常开触点",
+      variableSource: "userInput",
+      variableName: "",
+      dataType: "BOOL",
+      userInputRequired: true,
+      blockType: "",
+      instanceSource: "",
+      instanceName: "",
+    },
   },
   {
     id: "local-4",
     mode: "outputCoil",
-    title: "在回路末尾添加线圈",
-    text: "当前回路还没有输出节点，在 a 常开触点(contact-a-001) 后添加一个线圈",
-    add: "线圈",
+    confidence: 1,
+    placement: {
+      relationToFocus: "afterSelected",
+      anchorNodeId: "contact-a-001",
+      anchorNodeVar: "a",
+      insertAfterNodeId: "contact-a-001",
+      insertBeforeNodeId: "end-node-line",
+      parallelToNodeId: "",
+      branchFromNodeId: "",
+      branchToNodeId: "",
+      portName: "",
+      text: "当前回路还没有输出节点，在 a 常开触点(contact-a-001) 后添加一个线圈",
+    },
+    addElement: {
+      nodeType: "coil",
+      displayLabel: "线圈",
+      variableSource: "userInput",
+      variableName: "",
+      dataType: "BOOL",
+      userInputRequired: true,
+      blockType: "",
+      instanceSource: "",
+      instanceName: "",
+    },
   },
 ];
 
@@ -58,9 +142,9 @@ function render() {
 
   counter.textContent = `${state.activeIndex + 1} / ${suggestions.length}`;
   miniCounter.textContent = `${state.activeIndex + 1} / ${suggestions.length}`;
-  candidateTitle.textContent = suggestion.title;
+  candidateTitle.textContent = titleFromSuggestion(suggestion);
   candidateMode.textContent = suggestion.mode;
-  candidateText.textContent = suggestion.text;
+  candidateText.textContent = suggestion.placement.text;
   togglePreview.textContent = state.previewVisible ? "隐藏预览" : "显示预览";
 
   renderGhost(suggestion);
@@ -71,7 +155,10 @@ function render() {
 function renderGhost(suggestion) {
   ghostLayer.innerHTML = "";
   if (!state.previewVisible) {
-    statusText.textContent = "预览已隐藏，按“显示预览”或左右键继续查看候选。";
+    statusText.textContent =
+      state.acceptedIndex === null
+        ? "预览已隐藏，按“显示预览”或左右键继续查看候选。"
+        : `已接受：${suggestions[state.acceptedIndex].placement.text}`;
     return;
   }
 
@@ -97,8 +184,8 @@ function renderList() {
     button.type = "button";
     button.className = index === state.activeIndex ? "active" : "";
     button.innerHTML = `
-      <span>${index + 1}. ${suggestion.title}</span>
-      <small>${suggestion.mode} · 新增 ${suggestion.add}</small>
+      <span>${index + 1}. ${escapeHtml(titleFromSuggestion(suggestion))}</span>
+      <small>${escapeHtml(suggestion.mode)} · 新增 ${escapeHtml(suggestion.addElement.displayLabel)}</small>
     `;
     button.addEventListener("mouseenter", () => selectSuggestion(index));
     button.addEventListener("focus", () => selectSuggestion(index));
@@ -108,6 +195,26 @@ function renderList() {
   });
 }
 
+function titleFromSuggestion(suggestion) {
+  const label = suggestion.addElement.displayLabel;
+  switch (suggestion.mode) {
+    case "seriesBefore":
+      return `前串联 ${label}`;
+    case "seriesAfter":
+      return `后串联 ${label}`;
+    case "functionBlockBefore":
+      return `前插入 ${label}`;
+    case "functionBlockAfter":
+      return `后插入 ${label}`;
+    case "parallelBranch":
+      return `并联 ${label}`;
+    case "outputCoil":
+      return `添加 ${label}`;
+    default:
+      return suggestion.placement.text;
+  }
+}
+
 function suggestionMarkup(suggestion, layer) {
   const isGhost = layer === "ghost";
   const nodeClass = isGhost ? "ghost-node" : "accepted-node";
@@ -115,10 +222,12 @@ function suggestionMarkup(suggestion, layer) {
   const boxClass = isGhost ? "ghost-box" : "accepted-box";
   const coilClass = isGhost ? "ghost-coil" : "accepted-coil";
   const labelClass = isGhost ? "ghost-label" : "accepted-label";
+  const portClass = isGhost ? "ghost-port" : "port-label";
+  const text = suggestion.placement.text;
 
   if (suggestion.mode === "seriesAfter") {
     return `
-      <g aria-label="${escapeHtml(suggestion.text)}">
+      <g aria-label="${escapeHtml(text)}">
         <line class="${wireClass}" x1="148" y1="135" x2="262" y2="135" />
         <text x="300" y="86" class="${labelClass}">new</text>
         <line class="${nodeClass}" x1="286" y1="104" x2="286" y2="164" />
@@ -129,16 +238,17 @@ function suggestionMarkup(suggestion, layer) {
   }
 
   if (suggestion.mode === "functionBlockAfter") {
+    const blockType = suggestion.addElement.blockType || "FB";
     return `
-      <g aria-label="${escapeHtml(suggestion.text)}" filter="${isGhost ? "url(#softShadow)" : ""}">
+      <g aria-label="${escapeHtml(text)}" filter="${isGhost ? "url(#softShadow)" : ""}">
         <line class="${wireClass}" x1="148" y1="135" x2="270" y2="135" />
         <rect class="${boxClass}" x="270" y="72" width="116" height="126" rx="4" />
-        <text x="328" y="58" class="${labelClass}">ton1</text>
-        <text x="328" y="98" class="${labelClass}">TON</text>
-        <text x="280" y="132" class="ghost-port">EN</text>
-        <text x="356" y="132" class="ghost-port">ENO</text>
-        <text x="280" y="164" class="ghost-port">IN</text>
-        <text x="356" y="164" class="ghost-port">Q</text>
+        <text x="328" y="58" class="${labelClass}">${escapeHtml(blockType.toLowerCase())}1</text>
+        <text x="328" y="98" class="${labelClass}">${escapeHtml(blockType)}</text>
+        <text x="280" y="132" class="${portClass}">EN</text>
+        <text x="356" y="132" class="${portClass}">ENO</text>
+        <text x="280" y="164" class="${portClass}">IN</text>
+        <text x="356" y="164" class="${portClass}">Q</text>
         <line class="${wireClass}" x1="386" y1="135" x2="760" y2="135" />
       </g>
     `;
@@ -146,7 +256,7 @@ function suggestionMarkup(suggestion, layer) {
 
   if (suggestion.mode === "parallelBranch") {
     return `
-      <g aria-label="${escapeHtml(suggestion.text)}">
+      <g aria-label="${escapeHtml(text)}">
         <path class="${wireClass}" d="M 54 135 L 54 232 L 214 232 L 214 135" />
         <text x="136" y="206" class="${labelClass}">new</text>
         <line class="${nodeClass}" x1="122" y1="218" x2="122" y2="258" />
@@ -157,7 +267,7 @@ function suggestionMarkup(suggestion, layer) {
 
   if (suggestion.mode === "outputCoil") {
     return `
-      <g aria-label="${escapeHtml(suggestion.text)}">
+      <g aria-label="${escapeHtml(text)}">
         <line class="${wireClass}" x1="148" y1="135" x2="654" y2="135" />
         <text x="690" y="86" class="${labelClass}">out1</text>
         <path class="${coilClass}" d="M 676 105 C 656 118 656 152 676 165" fill="none" />
@@ -187,7 +297,6 @@ function prev() {
 function acceptActive() {
   state.acceptedIndex = state.activeIndex;
   state.previewVisible = false;
-  statusText.textContent = `已接受：${suggestions[state.activeIndex].text}`;
   statusText.classList.remove("toast");
   void statusText.offsetWidth;
   statusText.classList.add("toast");
@@ -202,7 +311,7 @@ function reset() {
 }
 
 function escapeHtml(value) {
-  return value
+  return String(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
