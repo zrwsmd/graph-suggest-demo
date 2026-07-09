@@ -117,6 +117,7 @@ const state = {
   activeIndex: 0,
   previewVisible: true,
   acceptedIndex: null,
+  listOpen: false,
 };
 
 const ghostLayer = document.querySelector("#ghostLayer");
@@ -126,26 +127,26 @@ const candidateTitle = document.querySelector("#candidateTitle");
 const candidateMode = document.querySelector("#candidateMode");
 const candidateText = document.querySelector("#candidateText");
 const candidateList = document.querySelector("#candidateList");
+const candidateDrawer = document.querySelector("#candidateDrawer");
 const statusText = document.querySelector("#statusText");
 const togglePreview = document.querySelector("#togglePreview");
 const resetDemo = document.querySelector("#resetDemo");
 const prevSuggestion = document.querySelector("#prevSuggestion");
 const nextSuggestion = document.querySelector("#nextSuggestion");
 const acceptSuggestion = document.querySelector("#acceptSuggestion");
-const miniCounter = document.querySelector("#miniCounter");
-const miniPrevSuggestion = document.querySelector("#miniPrevSuggestion");
-const miniNextSuggestion = document.querySelector("#miniNextSuggestion");
-const miniAcceptSuggestion = document.querySelector("#miniAcceptSuggestion");
+const toggleList = document.querySelector("#toggleList");
+const closeList = document.querySelector("#closeList");
 
 function render() {
   const suggestion = suggestions[state.activeIndex];
 
   counter.textContent = `${state.activeIndex + 1} / ${suggestions.length}`;
-  miniCounter.textContent = `${state.activeIndex + 1} / ${suggestions.length}`;
   candidateTitle.textContent = titleFromSuggestion(suggestion);
   candidateMode.textContent = suggestion.mode;
   candidateText.textContent = suggestion.placement.text;
   togglePreview.textContent = state.previewVisible ? "隐藏预览" : "显示预览";
+  candidateDrawer.classList.toggle("collapsed", !state.listOpen);
+  toggleList.textContent = state.listOpen ? "收起" : "列表";
 
   renderGhost(suggestion);
   renderAccepted();
@@ -189,7 +190,7 @@ function renderList() {
     `;
     button.addEventListener("mouseenter", () => selectSuggestion(index));
     button.addEventListener("focus", () => selectSuggestion(index));
-    button.addEventListener("click", () => acceptActive());
+    button.addEventListener("click", () => selectSuggestion(index));
     item.appendChild(button);
     candidateList.appendChild(item);
   });
@@ -228,11 +229,11 @@ function suggestionMarkup(suggestion, layer) {
   if (suggestion.mode === "seriesAfter") {
     return `
       <g aria-label="${escapeHtml(text)}">
-        <line class="${wireClass}" x1="148" y1="135" x2="262" y2="135" />
-        <text x="300" y="86" class="${labelClass}">new</text>
-        <line class="${nodeClass}" x1="286" y1="104" x2="286" y2="164" />
-        <line class="${nodeClass}" x1="314" y1="104" x2="314" y2="164" />
-        <line class="${wireClass}" x1="314" y1="135" x2="760" y2="135" />
+        <line class="${wireClass}" x1="148" y1="150" x2="262" y2="150" />
+        <text x="300" y="101" class="${labelClass}">new</text>
+        <line class="${nodeClass}" x1="286" y1="119" x2="286" y2="179" />
+        <line class="${nodeClass}" x1="314" y1="119" x2="314" y2="179" />
+        <line class="${wireClass}" x1="314" y1="150" x2="760" y2="150" />
       </g>
     `;
   }
@@ -241,15 +242,15 @@ function suggestionMarkup(suggestion, layer) {
     const blockType = suggestion.addElement.blockType || "FB";
     return `
       <g aria-label="${escapeHtml(text)}" filter="${isGhost ? "url(#softShadow)" : ""}">
-        <line class="${wireClass}" x1="148" y1="135" x2="270" y2="135" />
-        <rect class="${boxClass}" x="270" y="72" width="116" height="126" rx="4" />
-        <text x="328" y="58" class="${labelClass}">${escapeHtml(blockType.toLowerCase())}1</text>
-        <text x="328" y="98" class="${labelClass}">${escapeHtml(blockType)}</text>
-        <text x="280" y="132" class="${portClass}">EN</text>
-        <text x="356" y="132" class="${portClass}">ENO</text>
-        <text x="280" y="164" class="${portClass}">IN</text>
-        <text x="356" y="164" class="${portClass}">Q</text>
-        <line class="${wireClass}" x1="386" y1="135" x2="760" y2="135" />
+        <line class="${wireClass}" x1="148" y1="150" x2="270" y2="150" />
+        <rect class="${boxClass}" x="270" y="87" width="116" height="126" rx="4" />
+        <text x="328" y="73" class="${labelClass}">${escapeHtml(blockType.toLowerCase())}1</text>
+        <text x="328" y="113" class="${labelClass}">${escapeHtml(blockType)}</text>
+        <text x="280" y="147" class="${portClass}">EN</text>
+        <text x="356" y="147" class="${portClass}">ENO</text>
+        <text x="280" y="179" class="${portClass}">IN</text>
+        <text x="356" y="179" class="${portClass}">Q</text>
+        <line class="${wireClass}" x1="386" y1="150" x2="760" y2="150" />
       </g>
     `;
   }
@@ -257,10 +258,10 @@ function suggestionMarkup(suggestion, layer) {
   if (suggestion.mode === "parallelBranch") {
     return `
       <g aria-label="${escapeHtml(text)}">
-        <path class="${wireClass}" d="M 54 135 L 54 232 L 214 232 L 214 135" />
-        <text x="136" y="206" class="${labelClass}">new</text>
-        <line class="${nodeClass}" x1="122" y1="218" x2="122" y2="258" />
-        <line class="${nodeClass}" x1="150" y1="218" x2="150" y2="258" />
+        <path class="${wireClass}" d="M 54 150 L 54 247 L 214 247 L 214 150" />
+        <text x="136" y="221" class="${labelClass}">new</text>
+        <line class="${nodeClass}" x1="122" y1="233" x2="122" y2="273" />
+        <line class="${nodeClass}" x1="150" y1="233" x2="150" y2="273" />
       </g>
     `;
   }
@@ -268,11 +269,11 @@ function suggestionMarkup(suggestion, layer) {
   if (suggestion.mode === "outputCoil") {
     return `
       <g aria-label="${escapeHtml(text)}">
-        <line class="${wireClass}" x1="148" y1="135" x2="654" y2="135" />
-        <text x="690" y="86" class="${labelClass}">out1</text>
-        <path class="${coilClass}" d="M 676 105 C 656 118 656 152 676 165" fill="none" />
-        <path class="${coilClass}" d="M 704 105 C 724 118 724 152 704 165" fill="none" />
-        <line class="${wireClass}" x1="724" y1="135" x2="760" y2="135" />
+        <line class="${wireClass}" x1="148" y1="150" x2="654" y2="150" />
+        <text x="690" y="101" class="${labelClass}">out1</text>
+        <path class="${coilClass}" d="M 676 120 C 656 133 656 167 676 180" fill="none" />
+        <path class="${coilClass}" d="M 704 120 C 724 133 724 167 704 180" fill="none" />
+        <line class="${wireClass}" x1="724" y1="150" x2="760" y2="150" />
       </g>
     `;
   }
@@ -281,7 +282,12 @@ function suggestionMarkup(suggestion, layer) {
 }
 
 function selectSuggestion(index) {
-  state.activeIndex = (index + suggestions.length) % suggestions.length;
+  const normalizedIndex = (index + suggestions.length) % suggestions.length;
+  if (state.acceptedIndex !== null && state.acceptedIndex !== normalizedIndex) {
+    state.acceptedIndex = null;
+  }
+
+  state.activeIndex = normalizedIndex;
   state.previewVisible = true;
   render();
 }
@@ -297,6 +303,7 @@ function prev() {
 function acceptActive() {
   state.acceptedIndex = state.activeIndex;
   state.previewVisible = false;
+  state.listOpen = false;
   statusText.classList.remove("toast");
   void statusText.offsetWidth;
   statusText.classList.add("toast");
@@ -307,6 +314,7 @@ function reset() {
   state.activeIndex = 0;
   state.previewVisible = true;
   state.acceptedIndex = null;
+  state.listOpen = false;
   render();
 }
 
@@ -321,12 +329,17 @@ function escapeHtml(value) {
 prevSuggestion.addEventListener("click", prev);
 nextSuggestion.addEventListener("click", next);
 acceptSuggestion.addEventListener("click", acceptActive);
-miniPrevSuggestion.addEventListener("click", prev);
-miniNextSuggestion.addEventListener("click", next);
-miniAcceptSuggestion.addEventListener("click", acceptActive);
 resetDemo.addEventListener("click", reset);
 togglePreview.addEventListener("click", () => {
   state.previewVisible = !state.previewVisible;
+  render();
+});
+toggleList.addEventListener("click", () => {
+  state.listOpen = !state.listOpen;
+  render();
+});
+closeList.addEventListener("click", () => {
+  state.listOpen = false;
   render();
 });
 
@@ -348,6 +361,7 @@ window.addEventListener("keydown", (event) => {
 
   if (event.key === "Escape") {
     state.previewVisible = false;
+    state.listOpen = false;
     render();
   }
 });
