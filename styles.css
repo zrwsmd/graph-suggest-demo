@@ -108,6 +108,33 @@ p {
   align-items: stretch;
 }
 
+.canvas-column {
+  min-width: 0;
+}
+
+.canvas-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 0 4px 10px;
+}
+
+.canvas-title {
+  display: block;
+  color: #1e2b36;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.canvas-subtitle {
+  display: block;
+  margin-top: 3px;
+  color: #6b7784;
+  font-size: 12px;
+}
+
 .canvas-wrap {
   position: relative;
   overflow: hidden;
@@ -215,9 +242,6 @@ p {
 }
 
 .mini-switcher {
-  position: absolute;
-  left: 132px;
-  top: 192px;
   display: grid;
   grid-template-columns: 32px auto 44px 32px;
   align-items: center;
@@ -227,7 +251,7 @@ p {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 8px 22px rgba(33, 48, 62, 0.14);
-  backdrop-filter: blur(6px);
+  flex-shrink: 0;
 }
 
 .mini-button,
@@ -429,9 +453,9 @@ p {
     min-height: auto;
   }
 
-  .mini-switcher {
-    left: 118px;
-    top: 188px;
+  .canvas-head {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .status-row {
