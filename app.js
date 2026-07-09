@@ -48,11 +48,16 @@ const resetDemo = document.querySelector("#resetDemo");
 const prevSuggestion = document.querySelector("#prevSuggestion");
 const nextSuggestion = document.querySelector("#nextSuggestion");
 const acceptSuggestion = document.querySelector("#acceptSuggestion");
+const miniCounter = document.querySelector("#miniCounter");
+const miniPrevSuggestion = document.querySelector("#miniPrevSuggestion");
+const miniNextSuggestion = document.querySelector("#miniNextSuggestion");
+const miniAcceptSuggestion = document.querySelector("#miniAcceptSuggestion");
 
 function render() {
   const suggestion = suggestions[state.activeIndex];
 
   counter.textContent = `${state.activeIndex + 1} / ${suggestions.length}`;
+  miniCounter.textContent = `${state.activeIndex + 1} / ${suggestions.length}`;
   candidateTitle.textContent = suggestion.title;
   candidateMode.textContent = suggestion.mode;
   candidateText.textContent = suggestion.text;
@@ -207,6 +212,9 @@ function escapeHtml(value) {
 prevSuggestion.addEventListener("click", prev);
 nextSuggestion.addEventListener("click", next);
 acceptSuggestion.addEventListener("click", acceptActive);
+miniPrevSuggestion.addEventListener("click", prev);
+miniNextSuggestion.addEventListener("click", next);
+miniAcceptSuggestion.addEventListener("click", acceptActive);
 resetDemo.addEventListener("click", reset);
 togglePreview.addEventListener("click", () => {
   state.previewVisible = !state.previewVisible;

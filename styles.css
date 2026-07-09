@@ -31,7 +31,7 @@ button {
 }
 
 .workspace {
-  max-width: 1240px;
+  max-width: 1320px;
   margin: 0 auto;
 }
 
@@ -99,6 +99,13 @@ p {
 .accept-button:active,
 .icon-button:active {
   transform: translateY(1px);
+}
+
+.preview-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 14px;
+  align-items: stretch;
 }
 
 .canvas-wrap {
@@ -198,17 +205,62 @@ p {
   text-anchor: middle;
 }
 
-.suggest-popover {
-  position: absolute;
-  left: 150px;
-  top: 170px;
-  width: min(440px, calc(100% - 48px));
-  padding: 14px;
+.suggest-panel {
+  min-height: 520px;
+  padding: 16px;
   border: 1px solid rgba(31, 65, 84, 0.14);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 14px 32px rgba(33, 48, 62, 0.18);
+}
+
+.mini-switcher {
+  position: absolute;
+  left: 132px;
+  top: 192px;
+  display: grid;
+  grid-template-columns: 32px auto 44px 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid rgba(21, 127, 157, 0.24);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 22px rgba(33, 48, 62, 0.14);
   backdrop-filter: blur(6px);
+}
+
+.mini-button,
+.mini-accept {
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #edf7fb;
+  color: #145b73;
+  cursor: pointer;
+}
+
+.mini-button {
+  width: 32px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.mini-accept {
+  min-width: 44px;
+  padding: 0 10px;
+  background: #0f7c66;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+#miniCounter {
+  color: #1d5671;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 0 4px;
 }
 
 .popover-head {
@@ -300,7 +352,7 @@ p {
   list-style: none;
   padding: 0;
   margin: 12px 0 0;
-  max-height: 180px;
+  max-height: 300px;
   overflow: auto;
 }
 
@@ -369,12 +421,17 @@ p {
     flex: 1;
   }
 
-  .suggest-popover {
-    left: 12px;
-    right: 12px;
-    top: auto;
-    bottom: 12px;
-    width: auto;
+  .preview-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .suggest-panel {
+    min-height: auto;
+  }
+
+  .mini-switcher {
+    left: 118px;
+    top: 188px;
   }
 
   .status-row {
