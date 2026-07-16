@@ -35,40 +35,50 @@ E:\bbb\graph-suggest-demo\index.html
 
 Demo 已经同步为 `Ide-agent` 当前本地 LD/FBD suggest 的新结构，不再使用旧的 `placement` / `addElement` 字段。
 
-一条 suggestion 大概长这样：
+真实返回的 payload 大概长这样：
 
 ```json
 {
-  "id": "local-1",
+  "schemaVersion": "ide-agent.graph-completion.v1",
+  "action": "suggestGraphCompletions",
+  "source": "local-rules",
+  "segmentId": "segment-demo-1",
   "anchorNodeId": "contact-a-001",
   "anchorNodeVar": "a",
-  "startNodes": ["contact-a-001"],
-  "endNodes": ["end-node-line"],
-  "position": "behind",
-  "serialOrParallel": "serial",
-  "text": "在 a 常开触点(contact-a-001) 和结束线(end-node-line) 之间串联一个常开触点",
-  "contact-local-1": {
-    "id": "contact-local-1",
-    "type": "contact",
-    "varName": {
-      "name": "",
-      "value": "???",
-      "type": "BOOL",
-      "scope": "VAR"
+  "suggestions": [
+    {
+      "id": "local-1",
+      "startNodes": ["contact-a-001"],
+      "endNodes": ["end-node-line"],
+      "position": "behind",
+      "serialOrParallel": "serial",
+      "text": "在 a 常开触点(contact-a-001) 和结束线(end-node-line) 之间串联一个常开触点",
+      "addNode": {
+        "contact-local-1": {
+          "id": "contact-local-1",
+          "type": "contact",
+          "varName": {
+            "name": "",
+            "value": "???",
+            "type": "BOOL",
+            "scope": "VAR"
+          }
+        }
+      }
     }
-  }
+  ]
 }
 ```
 
 字段含义：
 
-- `anchorNodeId` / `anchorNodeVar`：当前选中的节点。
-- `startNodes`：新增图元左侧连接的节点 id 数组。
-- `endNodes`：新增图元右侧连接的节点 id 数组。
-- `position`：新增图元相对当前选中节点的位置，例如 `front`、`behind`、`outsideFront`、`outsideBehind`、`parallel`、`replace`。
-- `serialOrParallel`：串联、并联或替换，当前常见值是 `serial` / `parallel`。
-- `text`：给用户看的文字说明。
-- 除上述固定字段外的动态 key：建议新增的图元对象，结构尽量贴近 `transLd.txt` 里的节点对象，但不带 `sourceIds` / `targetIds`。
+- `anchorNodeId` / `anchorNodeVar`：当前选中的节点，同一批 suggestions 共用。
+- `suggestions[].startNodes`：新增图元左侧连接的节点 id 数组。
+- `suggestions[].endNodes`：新增图元右侧连接的节点 id 数组。
+- `suggestions[].position`：新增图元相对当前选中节点的位置，例如 `front`、`behind`、`outsideFront`、`outsideBehind`、`parallel`、`replace`。
+- `suggestions[].serialOrParallel`：串联、并联或替换，当前常见值是 `serial` / `parallel`。
+- `suggestions[].text`：给用户看的文字说明。
+- `suggestions[].addNode`：建议新增的节点 map，key 是新增节点 id，value 是节点对象，结构尽量贴近 `transLd.txt` 里的节点对象，但不带 `sourceIds` / `targetIds`。
 
 ## 对接真实数据时的思路
 
@@ -91,7 +101,7 @@ const result = await vscode.commands.executeCommand(
 - `suggestion.text` 显示在底部建议条或候选列表里。
 - `suggestion.position` / `suggestion.serialOrParallel` 决定预览类型。
 - `suggestion.startNodes` / `suggestion.endNodes` 定位新增图元接到哪一组节点之间。
-- suggestion 里的动态节点对象决定新增图元的类型和端口结构。
+- `suggestion.addNode` 里的节点对象决定新增图元的类型和端口结构。
 
 建议第一版只做：
 

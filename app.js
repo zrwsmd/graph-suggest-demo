@@ -1,93 +1,103 @@
-const suggestions = [
+const payload = {
+  schemaVersion: "ide-agent.graph-completion.v1",
+  action: "suggestGraphCompletions",
+  source: "local-rules",
+  segmentId: "segment-demo-1",
+  anchorNodeId: "contact-a-001",
+  anchorNodeVar: "a",
+  suggestions: [
   {
     id: "local-1",
-    anchorNodeId: "contact-a-001",
-    anchorNodeVar: "a",
     startNodes: ["contact-a-001"],
     endNodes: ["end-node-line"],
     position: "behind",
     serialOrParallel: "serial",
     text: "在 a 常开触点(contact-a-001) 和结束线(end-node-line) 之间串联一个常开触点",
-    "contact-local-1": {
-      id: "contact-local-1",
-      type: "contact",
-      varName: {
-        name: "",
-        value: "???",
-        type: "BOOL",
-        scope: "VAR",
+    addNode: {
+      "contact-local-1": {
+        id: "contact-local-1",
+        type: "contact",
+        varName: {
+          name: "",
+          value: "???",
+          type: "BOOL",
+          scope: "VAR",
+        },
       },
     },
   },
   {
     id: "local-2",
-    anchorNodeId: "contact-a-001",
-    anchorNodeVar: "a",
     startNodes: ["contact-a-001"],
     endNodes: ["end-node-line"],
     position: "behind",
     serialOrParallel: "serial",
     text: "在 a 常开触点(contact-a-001) 和结束线(end-node-line) 之间插入一个 TON 功能块",
-    "FBD-compartment-TON-local-2": {
-      id: "FBD-compartment-TON-local-2",
-      type: "FBDCompartment",
-      childrenNode: {
-        type: "TON",
-        isFunction: false,
-        portInputs: [
-          { name: "EN", value: "", type: "", scope: "" },
-          { name: "IN", value: "", type: "BOOL", scope: "VAR_INPUT" },
-          { name: "PT", value: "", type: "TIME", scope: "VAR_INPUT" },
-        ],
-        portOutputs: [
-          { name: "ENO", value: "", type: "", scope: "" },
-          { name: "Q", value: "", type: "BOOL", scope: "VAR_OUTPUT" },
-          { name: "ET", value: "", type: "TIME", scope: "VAR_OUTPUT" },
-        ],
+    addNode: {
+      "FBD-compartment-TON-local-2": {
+        id: "FBD-compartment-TON-local-2",
+        type: "FBDCompartment",
+        childrenNode: {
+          type: "TON",
+          isFunction: false,
+          portInputs: [
+            { name: "EN", value: "", type: "", scope: "" },
+            { name: "IN", value: "", type: "BOOL", scope: "VAR_INPUT" },
+            { name: "PT", value: "", type: "TIME", scope: "VAR_INPUT" },
+          ],
+          portOutputs: [
+            { name: "ENO", value: "", type: "", scope: "" },
+            { name: "Q", value: "", type: "BOOL", scope: "VAR_OUTPUT" },
+            { name: "ET", value: "", type: "TIME", scope: "VAR_OUTPUT" },
+          ],
+        },
       },
     },
   },
   {
     id: "local-3",
-    anchorNodeId: "contact-a-001",
-    anchorNodeVar: "a",
     startNodes: ["start-node-line"],
     endNodes: ["end-node-line"],
     position: "parallel",
     serialOrParallel: "parallel",
     text: "与 a 常开触点(contact-a-001) 并联一个常开触点",
-    "contact-local-3": {
-      id: "contact-local-3",
-      type: "contact",
-      varName: {
-        name: "",
-        value: "???",
-        type: "BOOL",
-        scope: "VAR",
+    addNode: {
+      "contact-local-3": {
+        id: "contact-local-3",
+        type: "contact",
+        varName: {
+          name: "",
+          value: "???",
+          type: "BOOL",
+          scope: "VAR",
+        },
       },
     },
   },
   {
     id: "local-4",
-    anchorNodeId: "contact-a-001",
-    anchorNodeVar: "a",
     startNodes: ["contact-a-001"],
     endNodes: ["end-node-line"],
     position: "behind",
     serialOrParallel: "serial",
     text: "当前回路还没有输出节点，在 a 常开触点(contact-a-001) 后添加一个线圈",
-    "coil-local-4": {
-      id: "coil-local-4",
-      type: "coil",
-      varName: {
-        name: "",
-        value: "???",
-        type: "BOOL",
-        scope: "VAR",
+    addNode: {
+      "coil-local-4": {
+        id: "coil-local-4",
+        type: "coil",
+        varName: {
+          name: "",
+          value: "???",
+          type: "BOOL",
+          scope: "VAR",
+        },
       },
     },
   },
-];
+  ],
+};
+
+const suggestions = payload.suggestions;
 
 const state = {
   activeIndex: 0,
@@ -204,18 +214,7 @@ function suggestionMode(suggestion) {
 }
 
 function getAddedNode(suggestion) {
-  const reserved = new Set([
-    "id",
-    "anchorNodeId",
-    "anchorNodeVar",
-    "startNodes",
-    "endNodes",
-    "position",
-    "serialOrParallel",
-    "text",
-  ]);
-  const nodeKey = Object.keys(suggestion).find((key) => !reserved.has(key));
-  return nodeKey ? suggestion[nodeKey] : undefined;
+  return Object.values(suggestion.addNode || {})[0];
 }
 
 function addElementLabel(suggestion) {
